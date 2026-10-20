@@ -24,7 +24,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         autoRaf: false,
         smoothWheel: true,
         syncTouch: false,
-        anchors: true,
+        // The nav and footer calculate their own centered section offsets.
+        anchors: false,
         allowNestedScroll: true,
         lerp: 0.1,
       }}
