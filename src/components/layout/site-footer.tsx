@@ -66,8 +66,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="mt-3 flex gap-4 text-sm tracking-normal text-neutral-400">
-        <a href="https://nexbloq.com/politicas-de-privacidad">Privacidad</a>
-        <a href="https://nexbloq.com/terminos-y-condiciones">
+        <a href="/politicas-de-privacidad" className="transition-colors hover:text-white">Privacidad</a>
+        <a href="/terminos-y-condiciones" className="transition-colors hover:text-white">
           Términos y condiciones
         </a>
       </div>

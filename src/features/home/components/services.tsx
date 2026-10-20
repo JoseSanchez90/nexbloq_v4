@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { services } from "../data/services";
 
@@ -40,7 +41,7 @@ export function Services({
             aria-selected={active === i}
             tabIndex={active === i ? 0 : -1}
             className={cn(
-              "flex min-h-17 flex-1 cursor-pointer items-center gap-3 bg-white px-3 py-4 text-left text-sm tracking-tight transition-colors hover:bg-neutral-50 aria-selected:bg-[#101010] aria-selected:text-white sm:min-h-20 sm:px-5 sm:text-base xl:text-3xl",
+              "flex min-h-17 flex-1 cursor-pointer items-center gap-3 bg-white px-3 py-4 text-left text-sm tracking-tight transition-all duration-500 ease-out hover:bg-neutral-50 aria-selected:bg-[#101010] aria-selected:text-white sm:min-h-20 sm:px-5 sm:text-base xl:text-3xl",
               tabClassName,
             )}
             key={item.title}
@@ -68,18 +69,18 @@ export function Services({
       </div>
       <div
         id="service-detail"
-        className="flex flex-col bg-[#101010] p-3 pb-5 text-white"
+        className="flex flex-col bg-[#101010] p-3 pb-5 text-white transition-all duration-500 ease-out"
         role="tabpanel"
         aria-labelledby={`service-tab-${active}`}
         tabIndex={0}
       >
-        <img
-          className="aspect-[1.4] w-full rounded-xl object-cover grayscale sm:aspect-square"
-          src={`/images/${service.image}`}
-          alt="Imagen ilustrativa del servicio"
-          width="900"
-          height="800"
-          loading="lazy"
+        <Image
+          className="aspect-video w-full rounded-xl object-cover transition-all duration-500 ease-out"
+          src={service.image}
+          alt={service.imageAlt}
+          width={1200}
+          height={675}
+          sizes="(max-width: 640px) 100vw, 50vw"
         />
         <h3 className={cn("mt-5 text-2xl font-medium", titleClassName)}>
           {service.title}
