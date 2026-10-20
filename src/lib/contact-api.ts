@@ -15,6 +15,56 @@ function escapeHtml(input: string) {
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 }
 
+function row(label: string, content: string) {
+  return `<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:6px 0">
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr><td style="font-size:11px;color:#999;padding-bottom:2px">${escapeHtml(label)}</td></tr>
+      <tr><td style="font-size:14px;font-weight:600;color:#1a1a1a">${escapeHtml(content)}</td></tr>
+    </table></td></tr></table>`;
+}
+
+function emailFrame(title: string, content: string, footer: string) {
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:0;background-color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f5;padding:40px 16px">
+<tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+<tr><td bgcolor="#4f46e5" style="background-color:#4f46e5;padding:32px 40px;border-radius:12px 12px 0 0">
+  <div style="font-size:24px;font-weight:700;color:#fff">Nexbloq</div>
+  <div style="font-size:14px;color:rgba(255,255,255,.85);padding-top:4px">${escapeHtml(title)}</div>
+</td></tr>
+<tr><td style="background:#fff;padding:32px 40px">${content}</td></tr>
+<tr><td style="background:#fff;border-top:1px solid #eee;padding:20px 40px;border-radius:0 0 12px 12px;text-align:center">${footer}</td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+function messageBlock(label: string, message: string, muted = false) {
+  return `<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:${muted ? "#999" : "#4f46e5"};padding-bottom:8px">${escapeHtml(label)}</div>
+  <div style="font-size:14px;color:#444;line-height:1.6;background:#fafafa;border-radius:8px;padding:16px;white-space:pre-wrap">${escapeHtml(message)}</div>`;
+}
+
+function notificationHtml(data: { name: string; email: string; phone: string; message: string }) {
+  return emailFrame("Nuevo mensaje de contacto", `
+    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#4f46e5;padding-bottom:12px">Datos del cliente</div>
+    ${row("Nombre", data.name)}
+    ${row("Correo electrónico", data.email)}
+    ${row("WhatsApp", data.phone)}
+    <div style="height:24px"></div>
+    ${messageBlock("Mensaje", data.message)}`,
+    `<div style="font-size:12px;color:#999">Enviado desde el formulario de contacto de nexbloq.com</div>`);
+}
+
+function confirmationHtml(data: { name: string; message: string }) {
+  return emailFrame("Hemos recibido tu mensaje", `
+    <div style="font-size:20px;font-weight:700;color:#1a1a1a">¡Gracias por contactarme, ${escapeHtml(data.name)}!</div>
+    <div style="font-size:14px;color:#666;line-height:1.6;padding-top:12px">Recibí tu mensaje y te responderé lo antes posible. Este es el resumen de tu consulta:</div>
+    <div style="height:24px;border-bottom:1px solid #eee"></div><div style="height:24px"></div>
+    ${messageBlock("Tu mensaje", data.message, true)}`,
+    `<div style="font-size:12px;color:#999">Si necesitas añadir información, responde directamente a este correo.</div>
+    <div style="font-size:13px;font-weight:600;color:#4f46e5;padding-top:8px">Nexbloq — Desarrollo Web Profesional</div>`);
+}
+
 export async function sendContact(request: Request) {
   try {
     const payload = await request.json() as Record<string, unknown>;
@@ -35,25 +85,39 @@ export async function sendContact(request: Request) {
     }
 
     const recipient = process.env.CONTACT_TO_EMAIL ?? "nexbloq@gmail.com";
-    const html = `<div style="font-family:Arial,sans-serif;color:#111;line-height:1.6">
-      <h1>Nuevo mensaje desde Nexbloq</h1>
-      <p><strong>Nombre:</strong> ${escapeHtml(name)}</p>
-      <p><strong>Correo:</strong> ${escapeHtml(email)}</p>
-      <p><strong>WhatsApp:</strong> +${getCountryCallingCode(country)} ${escapeHtml(whatsapp)}</p>
-      <h2>Mensaje</h2><p style="white-space:pre-wrap">${escapeHtml(message)}</p>
-    </div>`;
-    const subject = `Nueva consulta web de ${name}`;
+    const formattedPhone = `+${getCountryCallingCode(country)} ${whatsapp}`;
+    const ownerHtml = notificationHtml({ name, email, phone: formattedPhone, message });
+    const customerHtml = confirmationHtml({ name, message });
+    const ownerText = `Nuevo mensaje de contacto\n\nNombre: ${name}\nCorreo electrónico: ${email}\nWhatsApp: ${formattedPhone}\n\nMensaje:\n${message}`;
+    const customerText = `¡Gracias por contactarme, ${name}!\n\nRecibí tu mensaje y te responderé lo antes posible.\n\nTu mensaje:\n${message}\n\nSi necesitas añadir información, responde directamente a este correo.\nNexbloq — Desarrollo Web Profesional`;
+    const subject = `Nueva consulta web de ${name.replace(/[\r\n]+/g, " ")}`;
 
     if (process.env.RESEND_API_KEY) {
       const resend = new Resend(process.env.RESEND_API_KEY);
+      const sender = process.env.CONTACT_FROM_EMAIL ?? "Nexbloq Web <onboarding@resend.dev>";
       const { error } = await resend.emails.send({
-        from: process.env.CONTACT_FROM_EMAIL ?? "Nexbloq Web <onboarding@resend.dev>",
+        from: sender,
         to: recipient,
         replyTo: email,
         subject,
-        html,
+        html: ownerHtml,
+        text: ownerText,
       });
       if (error) throw error;
+
+      try {
+        const confirmation = await resend.emails.send({
+          from: sender,
+          to: email,
+          replyTo: recipient,
+          subject: "Hemos recibido tu mensaje — Nexbloq",
+          html: customerHtml,
+          text: customerText,
+        });
+        if (confirmation.error) throw confirmation.error;
+      } catch (confirmationError) {
+        console.error("Contact confirmation email failed:", confirmationError);
+      }
     } else if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
       const transporter = nodemailer.createTransport({
         service: "gmail",
@@ -64,7 +128,8 @@ export async function sendContact(request: Request) {
         to: recipient,
         replyTo: email,
         subject,
-        html,
+        html: ownerHtml,
+        text: ownerText,
       });
       try {
         await transporter.sendMail({
@@ -72,11 +137,8 @@ export async function sendContact(request: Request) {
           to: email,
           replyTo: recipient,
           subject: `Hemos recibido tu mensaje — Nexbloq`,
-          html: `<div style="font-family:Arial,sans-serif;color:#111;line-height:1.6">
-            <h1>¡Gracias por contactarme, ${escapeHtml(name)}!</h1>
-            <p>Recibí tu mensaje y te responderé lo antes posible.</p>
-            <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
-          </div>`,
+          html: customerHtml,
+          text: customerText,
         });
       } catch (error) {
         console.error("Contact confirmation email failed:", error);
