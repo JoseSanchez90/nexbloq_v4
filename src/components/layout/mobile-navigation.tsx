@@ -38,19 +38,20 @@ export function MobileNavigation() {
           aria-label="Navegación móvil"
         >
           {navigation.map(([label, id]) => (
-            <button
+            <a
               key={id}
-              type="button"
+              href={`/#${id}`}
               className={`block w-full rounded-xl px-4 py-3 text-left text-sm hover:bg-neutral-100 focus-visible:bg-neutral-100 ${activeSection === id ? "bg-[#111] text-white hover:bg-[#111]" : "text-neutral-900"}`}
               aria-current={activeSection === id ? "location" : undefined}
-              onClick={() => {
+              onClick={(event) => {
+                event.preventDefault();
                 setOpen(false);
                 setActiveSection(id);
                 scrollToSection(id, lenis);
               }}
             >
               {label}
-            </button>
+            </a>
           ))}
         </nav>
       )}

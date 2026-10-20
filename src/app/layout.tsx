@@ -4,18 +4,25 @@ import "lenis/dist/lenis.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { pageMetadata, siteUrl } from "@/config/seo";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Nexbloq — Diseño y desarrollo web en Lima, Perú",
-  description:
-    "Tu negocio merece una web a su altura. Landing pages, sitios corporativos, rediseño UX/UI y sistemas web a medida. Diseño y desarrollo con José, desde Lima, Perú.",
+  metadataBase: new URL(siteUrl),
+  ...pageMetadata({
+    title: "Diseño y desarrollo de páginas web en Lima | Nexbloq",
+    description: "Diseño y desarrollo web desde Lima, Perú. Creamos landing pages, sitios corporativos y sistemas web para comunicar mejor y facilitar el contacto con tus clientes.",
+    path: "/",
+  }),
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="es"
+      lang="es-PE"
       className={cn(
         "scroll-pt-8",
         "font-sans",

@@ -40,12 +40,12 @@ export function DesktopNavigation({ initialSection = "inicio" }: { initialSectio
         aria-label="Navegación principal"
       >
         {navigation.map(([label, id]) => (
-          <button
+          <a
             key={id}
-            type="button"
+            href={`/#${id}`}
             className="relative isolate flex h-10 items-center justify-center whitespace-nowrap px-2.5 text-[17px] cursor-pointer"
             aria-current={activeSection === id ? "location" : undefined}
-            onClick={() => selectSection(id)}
+            onClick={(event) => { event.preventDefault(); selectSection(id); }}
           >
             {activeSection === id && <ActiveIndicator />}
             <span
@@ -53,14 +53,14 @@ export function DesktopNavigation({ initialSection = "inicio" }: { initialSectio
             >
               {label}
             </span>
-          </button>
+          </a>
         ))}
       </nav>
-      <button
-        type="button"
+      <a
+        href="/#contacto"
         className="relative isolate hidden h-11.5 items-center gap-2 whitespace-nowrap rounded-2xl border border-neutral-100 bg-white px-3 text-base shadow-card lg:flex cursor-pointer"
         aria-current={activeSection === "contacto" ? "location" : undefined}
-        onClick={() => selectSection("contacto")}
+        onClick={(event) => { event.preventDefault(); selectSection("contacto"); }}
       >
         {activeSection === "contacto" && <ActiveIndicator inset />}
         <span className="relative z-10 flex items-center gap-2">
@@ -73,7 +73,7 @@ export function DesktopNavigation({ initialSection = "inicio" }: { initialSectio
             Hablemos
           </span>
         </span>
-      </button>
+      </a>
     </LayoutGroup>
   );
 }
