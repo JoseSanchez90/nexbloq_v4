@@ -1,0 +1,65 @@
+.orb-container {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.orb-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orb-fallback,
+.orb-fallback__glow,
+.orb-fallback__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.orb-fallback {
+  inset: 12%;
+  animation: orb-turn 16s linear infinite;
+}
+
+.orb-fallback__glow,
+.orb-fallback__ring {
+  background: conic-gradient(
+    from 40deg,
+    #2563eb,
+    #60a5fa 18%,
+    #a78bfa 38%,
+    #22d3ee 63%,
+    #1d4ed8 82%,
+    #2563eb
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 43%, #000 60%, transparent 77%);
+  mask-image: radial-gradient(circle, transparent 43%, #000 60%, transparent 77%);
+}
+
+.orb-fallback__glow {
+  filter: blur(28px);
+  opacity: 0.8;
+}
+
+.orb-fallback__ring {
+  filter: blur(5px);
+  opacity: 0.65;
+}
+
+@keyframes orb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-fallback {
+    animation: none;
+  }
+}

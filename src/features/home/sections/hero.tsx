@@ -1,0 +1,35 @@
+import Orb from "@/components/Orb";
+import { Sculpture } from "../components/sculpture";
+
+export function Hero() {
+  return (
+    <section
+      className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden sm:flex-row sm:justify-between lg:left-1/2 lg:w-[80vw] lg:max-w-325 lg:-translate-x-1/2"
+      id="inicio"
+      aria-label="Nexbloq, diseño y desarrollo web"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 z-0 h-[min(140vw,900px)] w-[min(140vw,900px)] -translate-x-1/2 -translate-y-1/2 sm:h-[min(90vw,900px)] sm:w-[min(90vw,900px)]"
+      >
+        <Orb
+          colors={["#2563eb", "#60a5fa", "#a78bfa"]}
+          backgroundColor="#000000"
+          opacity={0.7}
+          dpr={undefined}
+          style={undefined}
+        />
+      </div>
+      <h1 className="relative z-10 text-center text-[12vw] leading-[.94] font-bold tracking-[-.075em] text-black sm:text-left sm:text-[10.5vw] lg:text-[8.4vw] xl:text-[6.5vw] 2xl:text-[112px]">
+        DISEÑO
+        <br />
+        DESARROLLO
+        <br />
+        WEB & MÓVIL
+      </h1>
+      <div className="relative z-10 grid h-52 w-[70%] shrink-0 place-items-center sm:h-125 sm:w-[48%] xl:h-150 2xl:h-180">
+        <Sculpture />
+      </div>
+    </section>
+  );
+}

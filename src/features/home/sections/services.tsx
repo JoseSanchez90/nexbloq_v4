@@ -1,0 +1,20 @@
+import { Section } from "@/components/ui/section";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Services } from "../components/services";
+import { HiOutlineDesktopComputer } from "react-icons/hi";
+
+export function ServicesSection() {
+  return (
+    <Section id="servicios">
+      <SectionHeading
+        tag="Servicios"
+        icon={
+          <HiOutlineDesktopComputer className="size-5" aria-hidden="true" />
+        }
+        title="Lo que podemos crear"
+        text="Diseño, desarrollo y acompañamiento para hacer realidad tu próxima idea."
+      />
+      <Services />
+    </Section>
+  );
+}
