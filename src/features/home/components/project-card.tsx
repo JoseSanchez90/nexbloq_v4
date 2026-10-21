@@ -1,8 +1,11 @@
 import type { Project } from "../data/projects";
 import { cn } from "@/lib/utils";
+import { FiGlobe } from "react-icons/fi";
+import { ProjectGallery } from "./project-gallery";
 
 type ProjectCardProps = {
   project: Project;
+  featured?: boolean;
   variant?: "featured" | "listing";
   className?: string;
   titleClassName?: string;
@@ -12,39 +15,46 @@ type ProjectCardProps = {
 
 export function ProjectCard({
   project,
+  featured = false,
   variant = "featured",
   className,
   titleClassName,
   detailsClassName,
   detailIconClassName,
 }: ProjectCardProps) {
-  const isFeatured = variant === "featured" && project.featured;
+  const isFeatured = variant === "featured" && featured;
   const content = (
     <>
-      <h3
-        className={cn(
-          "mb-5 text-2xl leading-tight font-medium tracking-[-.06em] xl:text-[27px]",
-          titleClassName,
-        )}
-      >
-        {project.title}
-      </h3>
-      <ul
-        className={cn(
-          "text-sm leading-relaxed text-neutral-500",
-          detailsClassName,
-        )}
-      >
-        {project.details.map(({ label, icon: Icon }) => (
-          <li className="flex items-center gap-2" key={label}>
-            <Icon
-              aria-hidden="true"
-              className={cn("size-3.5 shrink-0", detailIconClassName)}
-            />
-            <span className="font-semibold">{label}</span>
-          </li>
-        ))}
-      </ul>
+      <div>
+        <h3
+          className={cn(
+            "mb-5 text-2xl leading-tight font-medium tracking-[-.06em] xl:text-[27px]",
+            titleClassName,
+          )}
+        >
+          {project.title}
+        </h3>
+        <ul className={cn("text-sm leading-relaxed text-neutral-500", detailsClassName)}>
+          {project.details.map(({ label, icon: Icon }) => (
+            <li className="flex items-center gap-2" key={label}>
+              <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", detailIconClassName)} />
+              <span className="font-semibold">{label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {project.demo && (
+        <a
+          href={project.demo}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Ver demostración de ${project.title} en una pestaña nueva`}
+          className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg bg-[#111] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+        >
+          <FiGlobe aria-hidden="true" className="size-4" />
+          Demostración
+        </a>
+      )}
     </>
   );
   return (
@@ -64,20 +74,16 @@ export function ProjectCard({
       ) : (
         <div className="flex flex-col justify-between pb-1">{content}</div>
       )}
-      <img
+      <ProjectGallery
+        project={project}
         className={cn(
-          "w-full rounded-xl bg-neutral-100 object-cover",
+          "w-full",
           variant === "listing"
-            ? "mt-4 aspect-[1.32] h-auto shrink-0"
+            ? "mt-4 aspect-[1.32] shrink-0"
             : isFeatured
-              ? "mt-4 h-65 flex-1 grayscale sm:min-h-65"
+              ? "mt-4 h-65 flex-1 sm:min-h-65"
               : "h-full min-h-40",
         )}
-        src={project.image.src}
-        alt={project.image.alt}
-        width={project.image.width}
-        height={project.image.height}
-        loading="lazy"
       />
     </article>
   );

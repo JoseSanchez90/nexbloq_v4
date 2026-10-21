@@ -29,18 +29,20 @@ export function Home() {
           <ScrollAwareHeader>
             <SiteHeader />
           </ScrollAwareHeader>
-          <Container as="main" id="contenido">
+          <main id="contenido">
             <Hero />
-            <Technologies />
-            <About />
-            <Highlights />
-            <Projects />
-            <ServicesSection />
-            <Pricing />
-            <Testimonials />
-            <Faq />
-            <Contact />
-          </Container>
+            <Container>
+              <Technologies />
+              <About />
+              <Highlights />
+              <Projects />
+              <ServicesSection />
+              <Pricing />
+              <Testimonials />
+              <Faq />
+              <Contact />
+            </Container>
+          </main>
           <SiteFooter />
         </div>
       </div>

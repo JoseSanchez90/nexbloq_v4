@@ -4,7 +4,7 @@ import { Sculpture } from "../components/sculpture";
 export function Hero() {
   return (
     <section
-      className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden sm:flex-row sm:justify-between lg:left-1/2 lg:w-[80vw] lg:max-w-325 lg:-translate-x-1/2"
+      className="relative isolate mx-auto flex min-h-svh w-full flex-col items-center justify-center gap-20 overflow-hidden sm:flex-row sm:justify-between sm:gap-6 lg:w-[80vw] lg:max-w-325"
       id="inicio"
       aria-label="Nexbloq, diseño y desarrollo web"
     >
