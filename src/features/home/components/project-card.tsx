@@ -81,7 +81,7 @@ export function ProjectCard({
           variant === "listing"
             ? "mt-4 aspect-[1.32] shrink-0"
             : isFeatured
-              ? "mt-4 h-65 flex-1 sm:min-h-65"
+              ? "mt-4 min-h-65 flex-1"
               : "h-full min-h-40",
         )}
       />

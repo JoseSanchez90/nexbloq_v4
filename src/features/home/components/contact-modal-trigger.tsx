@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, X } from "lucide-react";
 import { Hourglass } from "ldrs/react";
 import "ldrs/react/Hourglass.css";
 import {
@@ -31,6 +31,8 @@ import {
   type CountryCode,
 } from "libphonenumber-js/max";
 import mobileExamples from "libphonenumber-js/mobile/examples";
+import { cn } from "@/lib/utils";
+import type { Plan } from "../data/plans";
 
 const countryNames = new Intl.DisplayNames(["es"], { type: "region" });
 const countries = [
@@ -51,7 +53,15 @@ const countries = [
   { code: "VE", Flag: VE },
 ] as const;
 
-export function ContactModalTrigger() {
+type ContactModalTriggerProps = {
+  plan?: Plan;
+  className?: string;
+};
+
+export function ContactModalTrigger({
+  plan,
+  className,
+}: ContactModalTriggerProps) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -154,6 +164,7 @@ export function ContactModalTrigger() {
           whatsapp,
           email: email.trim(),
           message: message.trim(),
+          ...(plan ? { plan: plan.name } : {}),
         }),
       });
       const result = (await response.json().catch(() => ({}))) as {
@@ -172,7 +183,9 @@ export function ContactModalTrigger() {
       setMessage("");
       setFeedback({
         type: "success",
-        message: "¡Mensaje enviado! Te responderé lo antes posible.",
+        message: plan
+          ? "¡Solicitud enviada! Te responderé en un máximo de 48 horas."
+          : "¡Mensaje enviado! Te responderé lo antes posible.",
       });
     } catch (error) {
       await minimumDelay;
@@ -195,9 +208,15 @@ export function ContactModalTrigger() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-white px-4 py-2.5 text-base leading-tight font-semibold text-[#111] shadow-[0_0_25px_#ffffff35] transition-colors duration-300 hover:bg-neutral-200"
+        className={cn(
+          "inline-flex w-full cursor-pointer items-center justify-center rounded-xl px-4 py-2.5 text-base leading-tight font-semibold transition-colors duration-300",
+          plan
+            ? "bg-[#111] text-white hover:bg-gray-800"
+            : "bg-white text-[#111] shadow-[0_0_25px_#ffffff35] hover:bg-neutral-200",
+          className,
+        )}
       >
-        Cuéntame tu idea!
+        {plan ? "Solicitar propuesta" : "Cuéntame tu idea!"}
       </button>
       {mounted &&
         createPortal(
@@ -252,21 +271,51 @@ export function ContactModalTrigger() {
                   >
                     <X className="size-5" aria-hidden="true" />
                   </button>
-                  <header className="mb-7 px-8 text-center">
+                  <header className="mb-6 px-8 text-center">
                     <h2
                       id="contact-modal-title"
-                      className="text-4xl leading-tight font-semibold tracking-[-.06em] sm:text-[44px]"
+                      className="text-2xl leading-tight font-semibold tracking-[-.06em] sm:text-3xl"
                     >
-                      Hablemos de tu proyecto
+                      {plan
+                        ? "Solicita tu propuesta"
+                        : "Hablemos de tu proyecto"}
                     </h2>
                     <p
                       id="contact-modal-description"
-                      className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base"
+                      className="text-sm leading-relaxed text-neutral-600 sm:text-base"
                     >
-                      Estoy aquí para ayudarte. Cuéntame tu idea o escríbeme tus
-                      dudas.
+                      {plan
+                        ? "Cuéntame lo esencial de tu proyecto y prepararé una propuesta a tu medida."
+                        : "Estoy aquí para ayudarte. Cuéntame tu idea o escríbeme tus dudas."}
                     </p>
                   </header>
+                  {plan && (
+                    <div className="mb-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
+                      <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+                        Plan elegido
+                      </p>
+                      <h3 className="mt-1 text-xl font-semibold tracking-tight">
+                        {plan.name}
+                      </h3>
+                      <p className="mt-1 text-sm text-neutral-600">
+                        {plan.subtitle}
+                      </p>
+                      <ul className="mt-4 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                        {plan.features.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex items-start gap-2 text-sm leading-snug"
+                          >
+                            <Check
+                              className="mt-0.5 size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <form
                     onSubmit={handleSubmit}
                     className="space-y-3 rounded-2xl bg-[#101010] p-3 sm:p-4"
@@ -286,7 +335,7 @@ export function ContactModalTrigger() {
                       required
                       className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3.5 text-base text-[#111] outline-none placeholder:text-neutral-400 focus-visible:border-neutral-600 focus-visible:ring-2 focus-visible:ring-neutral-300"
                     />
-                    <div className="grid grid-cols-[minmax(0,0.4fr)_minmax(0,1fr)] gap-3">
+                    <div className="grid grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)] gap-3">
                       <div
                         ref={countryPickerRef}
                         className="relative min-w-0"
@@ -412,25 +461,25 @@ export function ContactModalTrigger() {
                     <textarea
                       id="contact-message"
                       name="message"
-                      rows={6}
-                      placeholder="Cuéntame sobre tu proyecto..."
+                      rows={4}
+                      placeholder={
+                        plan
+                          ? "Cuéntame qué necesitas para tu proyecto..."
+                          : "Cuéntame sobre tu proyecto..."
+                      }
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       required
-                      className="min-h-36 w-full resize-none overflow-y-auto rounded-xl border border-neutral-200 bg-white px-4 py-3.5 text-base text-[#111] outline-none placeholder:text-neutral-400 focus-visible:border-neutral-600 focus-visible:ring-2 focus-visible:ring-neutral-300"
+                      className="min-h-32 w-full resize-none overflow-y-auto rounded-xl border border-neutral-200 bg-white px-4 py-3.5 text-base text-[#111] outline-none placeholder:text-neutral-400 focus-visible:border-neutral-600 focus-visible:ring-2 focus-visible:ring-neutral-300"
                     />
                     <button
                       type="submit"
                       disabled={!canSubmit || sending}
                       className={`w-full rounded-xl px-4 py-3 text-base font-medium transition-colors ${canSubmit ? "cursor-pointer bg-blue-500 hover:bg-blue-700 text-white" : "cursor-not-allowed bg-neutral-500 text-white/50"}`}
                     >
-                      Enviar mensaje
+                      {plan ? "Enviar solicitud" : "Enviar mensaje"}
                     </button>
                   </form>
-                  <p className="mt-3 text-center text-xs text-neutral-500">
-                    Recibirás una respuesta en el correo o WhatsApp que
-                    indiques.
-                  </p>
                 </motion.div>
                 <AnimatePresence>
                   {sending && (
@@ -450,7 +499,9 @@ export function ContactModalTrigger() {
                           color="black"
                         />
                         <span className="text-sm font-medium">
-                          Enviando mensaje...
+                          {plan
+                            ? "Enviando solicitud..."
+                            : "Enviando mensaje..."}
                         </span>
                       </div>
                     </motion.div>
@@ -466,13 +517,59 @@ export function ContactModalTrigger() {
           <AnimatePresence>
             {feedback && (
               <motion.div
-                role={feedback.type === "error" ? "alert" : "status"}
-                className={`fixed right-4 bottom-4 z-200 max-w-sm rounded-xl px-5 py-4 text-sm shadow-2xl sm:right-6 sm:bottom-6 ${feedback.type === "success" ? "bg-[#101010] text-white" : "bg-red-700 text-white"}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 16 }}
+                className="pointer-events-none fixed inset-x-0 top-4 z-200 flex justify-center px-4 sm:top-6"
+                initial={{ opacity: 0, y: -24, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -16, scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 420, damping: 30 }}
               >
-                {feedback.message}
+                <div
+                  role={feedback.type === "error" ? "alert" : "status"}
+                  aria-live={feedback.type === "error" ? "assertive" : "polite"}
+                  className="relative w-full max-w-md overflow-hidden rounded-2xl border border-neutral-200 bg-white p-4 text-[#111] shadow-[0_18px_60px_rgba(0,0,0,0.22)] sm:p-5"
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={cn(
+                        "grid size-11 shrink-0 place-items-center rounded-full",
+                        feedback.type === "success"
+                          ? "bg-lime-300"
+                          : "bg-red-100 text-red-700",
+                      )}
+                    >
+                      {feedback.type === "success" ? (
+                        <Check className="size-6" aria-hidden="true" />
+                      ) : (
+                        <CircleAlert className="size-6" aria-hidden="true" />
+                      )}
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold">
+                        {feedback.type === "success"
+                          ? "¡Todo listo!"
+                          : "No se pudo enviar"}
+                      </p>
+                      <p className="text-sm leading-snug text-neutral-600">
+                        {feedback.message}
+                      </p>
+                    </div>
+                  </div>
+                  <motion.div
+                    className={cn(
+                      "absolute inset-x-0 bottom-0 h-1 origin-left",
+                      feedback.type === "success"
+                        ? "bg-lime-400"
+                        : "bg-red-400",
+                    )}
+                    initial={{ scaleX: 1 }}
+                    animate={{ scaleX: 0 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 6,
+                      ease: "linear",
+                    }}
+                    aria-hidden="true"
+                  />
+                </div>
               </motion.div>
             )}
           </AnimatePresence>,

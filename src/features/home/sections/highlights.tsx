@@ -52,8 +52,8 @@ function DarkHighlightBackground() {
 const limaGlobeConfig: Partial<COBEOptions> = {
   phi: -0.23,
   theta: -0.48,
-  scale: 2.4,
-  offset: [114, -70],
+  scale: 1,
+  offset: [0, 0],
   dark: 1,
   diffuse: 1.2,
   mapBrightness: 8,
@@ -66,11 +66,11 @@ const limaGlobeConfig: Partial<COBEOptions> = {
 export function Highlights() {
   return (
     <section
-      className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
       aria-label="Sobre Nexbloq"
     >
-      <article className="min-h-55 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card xl:min-h-61.25 xl:p-6 2xl:min-h-70">
-        <div className="my-3 mb-6 overflow-hidden">
+      <article className="min-h-52 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
+        <div className="my-2 mb-4 overflow-hidden sm:my-3 sm:mb-6">
           <LogoLoop
             logos={purposeLogos}
             speed={36}
@@ -83,15 +83,15 @@ export function Highlights() {
             ariaLabel="Tecnologías: React, Next.js, TypeScript, Tailwind CSS y Flutter"
           />
         </div>
-        <h3 className="mb-3 text-2xl leading-tight font-semibold tracking-tighter">
+        <h3 className="mb-3 text-xl leading-tight font-semibold tracking-tighter sm:text-2xl">
           Tecnología con propósito
         </h3>
-        <p className="text-xs leading-tight xl:text-lg">
+        <p className="text-sm leading-snug xl:text-base">
           Herramientas modernas para construir soluciones útiles hoy y
           sostenibles mañana.
         </p>
       </article>
-      <article className="relative isolate flex min-h-55 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card xl:min-h-61.25 xl:p-6 2xl:min-h-70">
+      <article className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
         <DarkHighlightBackground />
         <div className="pointer-events-none relative z-10">
           <strong className="mb-4 block text-[40px] leading-none tracking-[-.06em] xl:text-[50px]">
@@ -100,24 +100,24 @@ export function Highlights() {
           <h3 className="mb-3 text-lg leading-tight font-semibold tracking-tighter xl:text-2xl">
             Diseño personalizado
           </h3>
-          <p className="text-xs leading-tight xl:text-lg">
+          <p className="text-sm leading-snug xl:text-base">
             Cada interfaz responde a los objetivos y necesidades reales de tu
             negocio.
           </p>
         </div>
       </article>
-      <article className="relative min-h-55 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card xl:min-h-61.25 xl:p-6 2xl:min-h-70">
-        <h3 className="mb-3 text-lg leading-tight font-semibold tracking-tighter xl:text-2xl">
+      <article className="relative min-h-72 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card sm:min-h-64 lg:min-h-61.25 xl:p-6 2xl:min-h-70">
+        <h3 className="relative z-10 mb-3 text-lg leading-tight font-semibold tracking-tighter xl:text-2xl">
           Lima, Perú
         </h3>
-        <p className="text-xs leading-tight xl:text-lg">
+        <p className="relative z-10 text-sm leading-snug xl:text-base">
           Desarrollo web desde Lima.
           <br />
           Trabajando con clientes de todo el mundo.
         </p>
-        <Globe className="top-23.75 w-[85%]" config={limaGlobeConfig} />
+        <Globe className="top-auto bottom-0 w-44 sm:w-40 lg:bottom-[-12px] 2xl:bottom-0 2xl:w-48" config={limaGlobeConfig} />
       </article>
-      <article className="relative isolate flex min-h-55 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card xl:min-h-61.25 xl:p-6 2xl:min-h-70">
+      <article className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
         <DarkHighlightBackground />
         <div className="pointer-events-none relative z-10">
           <strong className="mb-4 block text-[40px] leading-none tracking-[-.06em] xl:text-[50px]">
@@ -126,7 +126,7 @@ export function Highlights() {
           <h3 className="mb-3 text-lg leading-tight font-semibold tracking-tighter xl:text-2xl">
             Tasa de satisfacción
           </h3>
-          <p className="text-xs leading-tight xl:text-lg">
+          <p className="text-sm leading-snug xl:text-base">
             Proyectos realizados con precisión y propósito para ofrecer
             resultados de calidad que dejan a nuestros clientes realmente
             satisfechos.
@@ -155,7 +155,7 @@ export function Highlights() {
           ))}
         </ol>
       </article>
-      <article className="relative isolate flex min-h-55 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card xl:min-h-61.25 xl:p-6 2xl:min-h-70">
+      <article className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
         <DarkHighlightBackground />
         <div className="pointer-events-none relative z-10">
           <strong className="mb-4 block text-[40px] leading-none tracking-[-.06em] xl:text-[50px]">
@@ -164,7 +164,7 @@ export function Highlights() {
           <h3 className="mb-3 text-lg leading-tight font-semibold tracking-tighter xl:text-2xl">
             Dispositivo
           </h3>
-          <p className="text-xs leading-tight xl:text-lg">
+          <p className="text-sm leading-snug xl:text-base">
             Experiencias optimizadas para celulares, tablets, laptops y
             computadoras.
           </p>

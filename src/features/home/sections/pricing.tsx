@@ -6,14 +6,17 @@ import { IoMdPricetag } from "react-icons/io";
 
 export function Pricing() {
   return (
-    <Section id="planes">
+    <Section
+      id="planes"
+      className="relative left-1/2 w-[calc(100vw-36px)] max-w-[1000px] -translate-x-1/2 sm:w-[calc(100vw-64px)]"
+    >
       <SectionHeading
         tag="Planes"
         icon={<IoMdPricetag className="size-5" aria-hidden="true" />}
         title="Tu proyecto, a tu medida"
         text="Una propuesta personalizada según lo que tu negocio necesita."
       />
-      <div className="grid gap-4 sm:grid-cols-3 sm:gap-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {plans.map((plan, i) => (
           <PricingCard key={plan.name} plan={plan} featured={i === 1} />
         ))}

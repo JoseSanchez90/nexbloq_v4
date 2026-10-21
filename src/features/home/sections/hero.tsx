@@ -4,18 +4,19 @@ import { Sculpture } from "../components/sculpture";
 export function Hero() {
   return (
     <section
-      className="relative isolate mx-auto flex min-h-svh w-full flex-col items-center justify-center gap-20 overflow-hidden sm:flex-row sm:justify-between sm:gap-6 lg:w-[80vw] lg:max-w-325"
+      className="relative isolate mx-auto flex min-h-svh w-full flex-col items-center justify-center gap-20 sm:flex-row sm:justify-between sm:gap-6 lg:w-[80vw] lg:max-w-325"
       id="inicio"
       aria-label="Nexbloq, diseño y desarrollo web"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 z-0 h-[min(140vw,900px)] w-[min(140vw,900px)] -translate-x-1/2 -translate-y-1/2 sm:h-[min(90vw,900px)] sm:w-[min(90vw,900px)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 z-0 h-[min(182vw,1170px)] w-[min(182vw,1170px)] -translate-x-1/2 -translate-y-1/2 sm:h-[min(117vw,1170px)] sm:w-[min(117vw,1170px)]"
       >
         <Orb
-          colors={["#2563eb", "#60a5fa", "#a78bfa"]}
+          colors={["#101499", "#3b82f6", "#6366f1"]}
           backgroundColor="#000000"
-          opacity={0.7}
+          opacity={1}
+          size={8 / 14}
           dpr={undefined}
           style={undefined}
         />

@@ -1,6 +1,7 @@
 import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import { plans, type Plan } from "@/features/home/data/plans";
 
 const allowedCountries = new Set<CountryCode>([
   "AR", "BO", "BR", "CA", "CL", "CO", "EC", "GY", "MX", "PE", "PY", "SR", "US", "UY", "VE",
@@ -23,14 +24,14 @@ function row(label: string, content: string) {
     </table></td></tr></table>`;
 }
 
-function emailFrame(title: string, content: string, footer: string) {
+function emailFrame(title: string, content: string, footer: string, accent = "#4f46e5") {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title></head>
 <body style="margin:0;padding:0;background-color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f5;padding:40px 16px">
 <tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td bgcolor="#4f46e5" style="background-color:#4f46e5;padding:32px 40px;border-radius:12px 12px 0 0">
+<tr><td bgcolor="${accent}" style="background-color:${accent};padding:32px 40px;border-radius:12px 12px 0 0">
   <div style="font-size:24px;font-weight:700;color:#fff">Nexbloq</div>
   <div style="font-size:14px;color:rgba(255,255,255,.85);padding-top:4px">${escapeHtml(title)}</div>
 </td></tr>
@@ -65,6 +66,44 @@ function confirmationHtml(data: { name: string; message: string }) {
     <div style="font-size:13px;font-weight:600;color:#4f46e5;padding-top:8px">Nexbloq — Desarrollo Web Profesional</div>`);
 }
 
+function planFeaturesHtml(plan: Plan) {
+  return `<div style="padding:20px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#777">Qué incluye</div>
+    <table width="100%" cellpadding="0" cellspacing="0">${plan.features.map((feature) =>
+      `<tr><td width="22" valign="top" style="padding:5px 0;color:#111;font-weight:700">✓</td><td style="padding:5px 0;color:#333;font-size:14px">${escapeHtml(feature)}</td></tr>`,
+    ).join("")}</table>`;
+}
+
+function proposalNotificationHtml(data: { name: string; email: string; phone: string; message: string; plan: Plan }) {
+  return emailFrame("Nueva solicitud de propuesta", `
+    <div style="font-size:20px;font-weight:700;color:#111">${escapeHtml(data.plan.name)}</div>
+    <div style="padding-top:6px;color:#666;font-size:14px">${escapeHtml(data.plan.subtitle)}</div>
+    ${planFeaturesHtml(data.plan)}
+    <div style="height:24px;border-bottom:1px solid #eee"></div><div style="height:24px"></div>
+    ${row("Nombre", data.name)}
+    ${row("Correo electrónico", data.email)}
+    ${row("WhatsApp", data.phone)}
+    <div style="height:24px"></div>
+    ${messageBlock("Detalles del proyecto", data.message, true)}`,
+    `<div style="font-size:12px;color:#777">Solicitud enviada desde los planes de nexbloq.com. Responde directamente a este correo en un máximo de 48 horas.</div>`,
+    "#111111");
+}
+
+function proposalConfirmationHtml(data: { name: string; message: string; plan: Plan }) {
+  return emailFrame("Recibimos tu solicitud de propuesta", `
+    <div style="font-size:20px;font-weight:700;color:#111">¡Gracias, ${escapeHtml(data.name)}!</div>
+    <div style="padding-top:12px;color:#555;font-size:14px;line-height:1.6">Recibimos tu solicitud para <strong>${escapeHtml(data.plan.name)}</strong>. Revisaremos lo que necesitas y te responderemos en un plazo máximo de <strong>48 horas</strong>.</div>
+    <div style="margin-top:24px;padding:18px;border:1px solid #e5e5e5;border-radius:12px;background:#fafafa">
+      <div style="font-size:16px;font-weight:700;color:#111">${escapeHtml(data.plan.name)}</div>
+      <div style="padding-top:4px;font-size:13px;color:#666">${escapeHtml(data.plan.subtitle)}</div>
+      ${planFeaturesHtml(data.plan)}
+    </div>
+    <div style="height:24px"></div>
+    ${messageBlock("Lo que nos contaste", data.message, true)}`,
+    `<div style="font-size:12px;color:#777">Si quieres añadir detalles, responde a este correo.</div>
+    <div style="padding-top:8px;font-size:13px;font-weight:700;color:#111">Nexbloq — Diseño y desarrollo web</div>`,
+    "#111111");
+}
+
 export async function sendContact(request: Request) {
   try {
     const payload = await request.json() as Record<string, unknown>;
@@ -75,22 +114,38 @@ export async function sendContact(request: Request) {
     const country = value(payload.country, 2).toUpperCase() as CountryCode;
     const whatsapp = value(payload.whatsapp, 15);
     const message = value(payload.message, 2000);
+    const planRequested = payload.plan !== undefined;
+    const plan = typeof payload.plan === "string"
+      ? plans.find((item) => item.name === payload.plan)
+      : undefined;
     const phone = allowedCountries.has(country) && /^\d{1,15}$/.test(whatsapp)
       ? parsePhoneNumberFromString(whatsapp, country)
       : undefined;
 
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      !message || !phone?.isValid() || phone.country !== country) {
+      !message || !phone?.isValid() || phone.country !== country || (planRequested && !plan)) {
       return Response.json({ ok: false, message: "Revisa los datos del formulario." }, { status: 400 });
     }
 
     const recipient = process.env.CONTACT_TO_EMAIL ?? "nexbloq@gmail.com";
     const formattedPhone = `+${getCountryCallingCode(country)} ${whatsapp}`;
-    const ownerHtml = notificationHtml({ name, email, phone: formattedPhone, message });
-    const customerHtml = confirmationHtml({ name, message });
-    const ownerText = `Nuevo mensaje de contacto\n\nNombre: ${name}\nCorreo electrónico: ${email}\nWhatsApp: ${formattedPhone}\n\nMensaje:\n${message}`;
-    const customerText = `¡Gracias por contactarme, ${name}!\n\nRecibí tu mensaje y te responderé lo antes posible.\n\nTu mensaje:\n${message}\n\nSi necesitas añadir información, responde directamente a este correo.\nNexbloq — Desarrollo Web Profesional`;
-    const subject = `Nueva consulta web de ${name.replace(/[\r\n]+/g, " ")}`;
+    const ownerHtml = plan
+      ? proposalNotificationHtml({ name, email, phone: formattedPhone, message, plan })
+      : notificationHtml({ name, email, phone: formattedPhone, message });
+    const customerHtml = plan
+      ? proposalConfirmationHtml({ name, message, plan })
+      : confirmationHtml({ name, message });
+    const planSummary = plan ? `\nPlan: ${plan.name}\nIncluye: ${plan.features.join(", ")}\nPlazo de respuesta: máximo 48 horas\n` : "";
+    const ownerText = `${plan ? "Nueva solicitud de propuesta" : "Nuevo mensaje de contacto"}\n\nNombre: ${name}\nCorreo electrónico: ${email}\nWhatsApp: ${formattedPhone}${planSummary}\nMensaje:\n${message}`;
+    const customerText = plan
+      ? `¡Gracias, ${name}!\n\nRecibimos tu solicitud de propuesta para ${plan.name}. Te responderemos en un plazo máximo de 48 horas.\n\nIncluye: ${plan.features.join(", ")}\n\nLo que nos contaste:\n${message}\n\nSi quieres añadir detalles, responde a este correo.\nNexbloq — Diseño y desarrollo web`
+      : `¡Gracias por contactarme, ${name}!\n\nRecibí tu mensaje y te responderé lo antes posible.\n\nTu mensaje:\n${message}\n\nSi necesitas añadir información, responde directamente a este correo.\nNexbloq — Desarrollo Web Profesional`;
+    const subject = plan
+      ? `Nueva propuesta: ${plan.name} — ${name.replace(/[\r\n]+/g, " ")}`
+      : `Nueva consulta web de ${name.replace(/[\r\n]+/g, " ")}`;
+    const customerSubject = plan
+      ? "Recibimos tu solicitud de propuesta — Nexbloq"
+      : "Hemos recibido tu mensaje — Nexbloq";
 
     if (process.env.RESEND_API_KEY) {
       const resend = new Resend(process.env.RESEND_API_KEY);
@@ -110,7 +165,7 @@ export async function sendContact(request: Request) {
           from: sender,
           to: email,
           replyTo: recipient,
-          subject: "Hemos recibido tu mensaje — Nexbloq",
+          subject: customerSubject,
           html: customerHtml,
           text: customerText,
         });
@@ -136,7 +191,7 @@ export async function sendContact(request: Request) {
           from: `"Nexbloq" <${process.env.EMAIL_USER}>`,
           to: email,
           replyTo: recipient,
-          subject: `Hemos recibido tu mensaje — Nexbloq`,
+          subject: customerSubject,
           html: customerHtml,
           text: customerText,
         });
@@ -147,7 +202,7 @@ export async function sendContact(request: Request) {
       return Response.json({ ok: false, message: "El servicio de correo aún no está configurado." }, { status: 503 });
     }
 
-    return Response.json({ ok: true, message: "Mensaje enviado correctamente." });
+    return Response.json({ ok: true, message: plan ? "Solicitud enviada correctamente." : "Mensaje enviado correctamente." });
   } catch (error) {
     console.error("Contact API error:", error);
     return Response.json({ ok: false, message: "No fue posible enviar el mensaje. Inténtalo de nuevo." }, { status: 502 });

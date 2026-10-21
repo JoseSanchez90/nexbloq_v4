@@ -25,11 +25,11 @@ export const plans = [
     name: "Sistema web",
     subtitle: "Una solución para tus procesos.",
     features: [
-      "Desarrollo a medida",
-      "Paneles de gestión",
-      "Base de datos",
-      "Automatización",
+      "Registro e inicio de sesión",
+      "Roles y permisos",
+      "Tablero de control",
       "Organización de información",
+      "Automatización de procesos",
     ],
   },
 ] as const;

@@ -72,6 +72,7 @@ export function Globe({
   }
 
   useEffect(() => {
+    const pixelRatio = config?.devicePixelRatio ?? GLOBE_CONFIG.devicePixelRatio
     const onResize = () => {
       if (canvasRef.current) {
         widthRef.current = canvasRef.current.offsetWidth
@@ -84,13 +85,13 @@ export function Globe({
     const globe = createGlobe(canvasRef.current!, {
       ...GLOBE_CONFIG,
       ...config,
-      width: widthRef.current,
-      height: widthRef.current,
+      width: widthRef.current * pixelRatio,
+      height: widthRef.current * pixelRatio,
       onRender: (state) => {
         if (pointerInteracting.current === null) phiRef.current += 0.002
         state.phi = phiRef.current + rs.get()
-        state.width = widthRef.current
-        state.height = widthRef.current
+        state.width = widthRef.current * pixelRatio
+        state.height = widthRef.current * pixelRatio
       },
     })
 

@@ -29,7 +29,7 @@ export function Home() {
           <ScrollAwareHeader>
             <SiteHeader />
           </ScrollAwareHeader>
-          <main id="contenido">
+          <main className="overflow-x-clip" id="contenido">
             <Hero />
             <Container>
               <Technologies />
