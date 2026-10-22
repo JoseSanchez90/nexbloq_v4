@@ -1,5 +1,5 @@
 import { Home } from "@/features/home/home";
-import { siteUrl, structuredData } from "@/config/seo";
+import { homeDescription, homeTitle, siteUrl, structuredData } from "@/config/seo";
 import { services } from "@/features/home/data/services";
 
 export default function Page() {
@@ -10,6 +10,7 @@ export default function Page() {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: "Nexbloq",
+        description: homeDescription,
         url: `${siteUrl}/`,
         logo: `${siteUrl}/icon.png`,
         email: "nexbloq@gmail.com",
@@ -20,7 +21,8 @@ export default function Page() {
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
         url: `${siteUrl}/`,
-        name: "Diseño y desarrollo de páginas web en Lima | Nexbloq",
+        name: homeTitle,
+        description: homeDescription,
         inLanguage: "es-PE",
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: services.map((service, index) => ({

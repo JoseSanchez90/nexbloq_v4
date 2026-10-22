@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 export const siteUrl = "https://nexbloq.com";
 export const siteName = "Nexbloq";
 export const socialImage = "/images/nexbloq-social.png";
+export const homeTitle = "Diseño y desarrollo de páginas web en Lima | Nexbloq";
+export const homeDescription =
+  "Diseño y desarrollo web desde Lima, Perú. Creamos landing pages, sitios corporativos y sistemas web para comunicar mejor y facilitar el contacto con tus clientes.";
 
 type PageMetadata = {
   title: string;

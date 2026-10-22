@@ -2,7 +2,13 @@ import type { Project } from "../data/projects";
 import { FiGlobe } from "react-icons/fi";
 import { ProjectGallery } from "./project-gallery";
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  showGallery = true,
+}: {
+  project: Project;
+  showGallery?: boolean;
+}) {
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-neutral-200/70 p-3 shadow-card transition-colors duration-300 hover:border-neutral-300">
       <header className="mb-2 grid gap-4 border-b border-neutral-200/70 px-1 pt-1 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto]">
@@ -30,10 +36,12 @@ export function ProjectCard({ project }: { project: Project }) {
           </a>
         )}
       </header>
-      <ProjectGallery
-        project={project}
-        className="-mx-3 mt-2 mb-1 w-[calc(100%+24px)] shrink-0 xl:aspect-[2.1]"
-      />
+      {showGallery && (
+        <ProjectGallery
+          project={project}
+          className="-mx-3 mt-2 mb-1 w-[calc(100%+24px)] shrink-0 xl:aspect-[2.1]"
+        />
+      )}
     </article>
   );
 }

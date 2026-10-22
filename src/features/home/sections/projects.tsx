@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLenis } from "lenis/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { projects } from "../data/projects";
 import { ProjectCard } from "../components/project-card";
 import { Section } from "@/components/ui/section";
@@ -16,6 +16,7 @@ import {
 export function Projects() {
   const initiallyVisible = 2;
   const [showAll, setShowAll] = useState(false);
+  const [extraGalleriesMounted, setExtraGalleriesMounted] = useState(false);
   const lenis = useLenis();
   const reduceMotion = useReducedMotion();
   return (
@@ -36,32 +37,32 @@ export function Projects() {
           aria-hidden={!showAll}
           inert={!showAll}
         >
-          <AnimatePresence
-            initial={false}
-            onExitComplete={() => lenis?.resize()}
-          >
-            {showAll &&
-              projects.slice(initiallyVisible).map((project) => (
-                <motion.div
-                  key={project.title}
-                  data-extra-project
-                  className="min-w-0 overflow-hidden"
-                  initial={
-                    reduceMotion ? false : { height: 0, opacity: 0, y: 12 }
-                  }
-                  animate={{ height: "auto", opacity: 1, y: 0 }}
-                  exit={{ height: 0, opacity: 0, y: 12 }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
-                  }
-                  onAnimationComplete={() => lenis?.resize()}
-                >
-                  <ProjectCard project={project} />
-                </motion.div>
-              ))}
-          </AnimatePresence>
+          {projects.slice(initiallyVisible).map((project, index, extraProjects) => (
+            <motion.div
+              key={project.title}
+              data-extra-project
+              className="min-w-0 overflow-hidden"
+              initial={false}
+              animate={
+                showAll
+                  ? { height: "auto", opacity: 1, y: 0 }
+                  : { height: 0, opacity: 0, y: 12 }
+              }
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+              }
+              onAnimationComplete={() => {
+                lenis?.resize();
+                if (!showAll && index === extraProjects.length - 1) {
+                  setExtraGalleriesMounted(false);
+                }
+              }}
+            >
+              <ProjectCard project={project} showGallery={extraGalleriesMounted} />
+            </motion.div>
+          ))}
         </div>
       </div>
       {projects.length > initiallyVisible && (
@@ -105,6 +106,7 @@ export function Projects() {
                   });
                 }
               }
+              if (!showAll) setExtraGalleriesMounted(true);
               setShowAll((current) => !current);
             }}
             className="group inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#111] px-4 py-2.5 text-base leading-tight text-white shadow-md transition-colors duration-300 hover:bg-gray-800"

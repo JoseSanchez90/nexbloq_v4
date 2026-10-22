@@ -19,7 +19,6 @@ export function Services({
   descriptionClassName,
 }: ServicesProps) {
   const [active, setActive] = useState(0);
-  const service = services[active];
   return (
     <div
       className={cn(
@@ -38,7 +37,7 @@ export function Services({
             type="button"
             role="tab"
             id={`service-tab-${i}`}
-            aria-controls="service-detail"
+            aria-controls={`service-detail-${i}`}
             aria-selected={active === i}
             tabIndex={active === i ? 0 : -1}
             className={cn(
@@ -68,58 +67,66 @@ export function Services({
           </button>
         ))}
       </div>
-      <div
-        id="service-detail"
-        className="flex flex-col bg-[#101010] p-3 pb-5 text-white transition-all duration-500 ease-out"
-        role="tabpanel"
-        aria-labelledby={`service-tab-${active}`}
-        tabIndex={0}
-      >
-        <Image
-          className="aspect-video w-full rounded-xl object-cover transition-all duration-500 ease-out sm:aspect-4/3 2xl:aspect-video"
-          src={service.image}
-          alt={service.imageAlt}
-          width={1200}
-          height={675}
-          sizes="(max-width: 640px) 100vw, 50vw"
-        />
-        <h3 className={cn("mt-5 text-2xl font-medium", titleClassName)}>
-          {service.title}
-        </h3>
-        <p
+      {services.map((service, i) => (
+        <div
+          key={service.title}
+          id={`service-detail-${i}`}
           className={cn(
-            "mt-auto pt-3 text-lg leading-snug",
-            descriptionClassName,
+            "flex-col bg-[#101010] p-3 pb-5 text-white transition-all duration-500 ease-out",
+            active === i ? "flex" : "hidden",
           )}
+          role="tabpanel"
+          aria-labelledby={`service-tab-${i}`}
+          tabIndex={active === i ? 0 : -1}
         >
-          {service.text}
-        </p>
-        <div className="relative -mx-3 mt-2 h-20 w-[calc(100%+24px)] shrink-0 overflow-hidden">
-          <TextLoop
-            text={service.loopText}
-            shape="wave"
-            curviness={34}
-            speed={90}
-            direction="reverse"
-            fontSize={72}
-            fontWeight={800}
-            letterSpacing={1}
-            ribbon
-            ribbonColor="#5227ff"
-            ribbonWidth={110}
-            color="#ffffff"
-            edgeFade={0}
-            pauseOnHover={false}
-            style={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              width: "max(100%, 470px)",
-              transform: "translate(-50%, -50%)",
-            }}
+          <Image
+            className="aspect-video w-full rounded-xl object-cover transition-all duration-500 ease-out sm:aspect-4/3 2xl:aspect-video"
+            src={service.image}
+            alt={service.imageAlt}
+            width={1200}
+            height={675}
+            sizes="(max-width: 640px) 100vw, 50vw"
           />
+          <h3 className={cn("mt-5 text-2xl font-medium", titleClassName)}>
+            {service.title}
+          </h3>
+          <p
+            className={cn(
+              "mt-auto pt-3 text-lg leading-snug",
+              descriptionClassName,
+            )}
+          >
+            {service.text}
+          </p>
+          {active === i && (
+            <div className="relative -mx-3 mt-2 h-20 w-[calc(100%+24px)] shrink-0 overflow-hidden">
+              <TextLoop
+                text={service.loopText}
+                shape="wave"
+                curviness={34}
+                speed={90}
+                direction="reverse"
+                fontSize={72}
+                fontWeight={800}
+                letterSpacing={1}
+                ribbon
+                ribbonColor="#5227ff"
+                ribbonWidth={110}
+                color="#ffffff"
+                edgeFade={0}
+                pauseOnHover={false}
+                style={{
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  width: "max(100%, 470px)",
+                  transform: "translate(-50%, -50%)",
+                }}
+              />
+            </div>
+          )}
         </div>
-      </div>
+      ))}
     </div>
   );
 }
