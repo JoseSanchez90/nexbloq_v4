@@ -1,4 +1,5 @@
 import Orb from "@/components/Orb";
+import { Reveal } from "@/components/ui/reveal";
 import { Sculpture } from "../components/sculpture";
 
 export function Hero() {
@@ -21,16 +22,18 @@ export function Hero() {
           style={undefined}
         />
       </div>
-      <h1 className="relative z-10 text-center text-[12vw] leading-[.94] font-bold tracking-[-.075em] text-black sm:text-left sm:text-[10.5vw] lg:text-[8.4vw] xl:text-[6.5vw] 2xl:text-[112px]">
-        DISEÑO
-        <br />
-        DESARROLLO
-        <br />
-        WEB & MÓVIL
-      </h1>
-      <div className="relative z-10 grid h-52 w-[70%] shrink-0 place-items-center sm:h-125 sm:w-[48%] xl:h-150 2xl:h-180">
+      <Reveal when="load" from="top" delay={0.08} duration={0.55} distance={10} className="relative z-10">
+        <h1 className="text-center text-[12vw] leading-[.94] font-bold tracking-[-.075em] text-black sm:text-left sm:text-[10.5vw] lg:text-[8.4vw] xl:text-[6.5vw] 2xl:text-[112px]">
+          DISEÑO
+          <br />
+          DESARROLLO
+          <br />
+          WEB & MÓVIL
+        </h1>
+      </Reveal>
+      <Reveal when="load" from="top" delay={0.16} duration={0.55} distance={10} className="relative z-10 grid h-52 w-[70%] shrink-0 place-items-center sm:h-125 sm:w-[48%] xl:h-150 2xl:h-180">
         <Sculpture />
-      </div>
+      </Reveal>
     </section>
   );
 }

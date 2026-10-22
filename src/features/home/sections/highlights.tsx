@@ -1,28 +1,9 @@
 import { Globe } from "@/components/ui/globe";
 import DotGrid from "@/components/DotGrid";
-import LogoLoop from "@/components/LogoLoop";
+import TextLoop from "@/components/TextLoop";
 import type { COBEOptions } from "cobe";
 import { processSteps } from "../data/process";
 import { PiPathBold } from "react-icons/pi";
-
-const purposeLogos = [
-  { src: "/tools/react.svg", title: "React" },
-  { src: "/tools/nextjs.svg", title: "Next.js" },
-  { src: "/tools/typescript.svg", title: "TypeScript" },
-  { src: "/tools/tailwind.svg", title: "Tailwind CSS" },
-  { src: "/tools/flutter.svg", title: "Flutter" },
-].map(({ src, title }) => ({
-  node: (
-    <span className="grid size-14 place-items-center rounded-full bg-[#111] xl:size-17.5">
-      <img
-        src={src}
-        alt=""
-        className="h-8! w-8! object-contain brightness-0 invert xl:h-9! xl:w-9!"
-      />
-    </span>
-  ),
-  title,
-}));
 
 function DarkHighlightBackground() {
   return (
@@ -54,13 +35,13 @@ const limaGlobeConfig: Partial<COBEOptions> = {
   theta: -0.48,
   scale: 1,
   offset: [0, 0],
-  dark: 1,
+  dark: 6,
   diffuse: 1.2,
   mapBrightness: 8,
   baseColor: [0.3, 0.3, 0.3],
-  markerColor: [0.55, 1, 0.15],
+  markerColor: [0, 1, 0],
   glowColor: [1, 1, 1],
-  markers: [{ location: [-12.0464, -77.0428], size: 0.08 }],
+  markers: [{ location: [-12.0464, -77.0428], size: 0.14, color: [0, 1, 0] }],
 };
 
 export function Highlights() {
@@ -70,17 +51,30 @@ export function Highlights() {
       aria-label="Sobre Nexbloq"
     >
       <article className="min-h-52 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
-        <div className="my-2 mb-4 overflow-hidden sm:my-3 sm:mb-6">
-          <LogoLoop
-            logos={purposeLogos}
-            speed={36}
-            direction="left"
-            logoHeight={56}
-            gap={12}
-            hoverSpeed={0}
-            fadeOut
-            fadeOutWidth={0.08}
-            ariaLabel="Tecnologías: React, Next.js, TypeScript, Tailwind CSS y Flutter"
+        <div className="relative -mx-4 my-2 mb-4 h-20 overflow-hidden sm:my-3 sm:mb-6 xl:-mx-6">
+          <TextLoop
+            text="Nexbloq Studio"
+            shape="line"
+            speed={120}
+            direction="forward"
+            fontSize={100}
+            fontWeight={800}
+            letterSpacing={-2}
+            ribbonColor="#b8a6ff"
+            ribbonWidth={130}
+            color="#120f17"
+            cross
+            crossColor="#5227ff"
+            crossAngle={16}
+            edgeFade={0}
+            pauseOnHover={false}
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              width: "max(320px, 100%)",
+              transform: "translate(-50%, -50%)",
+            }}
           />
         </div>
         <h3 className="mb-3 text-xl leading-tight font-semibold tracking-tighter sm:text-2xl">
@@ -115,7 +109,19 @@ export function Highlights() {
           <br />
           Trabajando con clientes de todo el mundo.
         </p>
-        <Globe className="top-auto bottom-0 w-44 sm:w-40 lg:bottom-[-12px] 2xl:bottom-0 2xl:w-48" config={limaGlobeConfig} />
+        <svg aria-hidden="true" className="absolute size-0">
+          <filter id="lima-globe-colors" colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="3.39 -2.5 0 0 0.11  0 0.69 0 0 0.31  0 -3 3.15 0 0.85  0 0 0 1 0"
+            />
+          </filter>
+        </svg>
+        <Globe
+          className="top-auto bottom-0 w-44 after:pointer-events-none after:absolute after:inset-[10%] after:rounded-full after:bg-[radial-gradient(circle_at_35%_30%,#93c5fd_0%,#2563eb_55%,#1e3a8a_100%)] after:mix-blend-soft-light after:content-[''] sm:w-40 lg:-bottom-26 lg:w-52 2xl:-bottom-28 2xl:w-62"
+          config={limaGlobeConfig}
+          canvasFilter="lima-globe-colors"
+        />
       </article>
       <article className="relative isolate flex min-h-48 flex-col justify-end overflow-hidden rounded-[14px] border border-neutral-200/70 bg-[#101010] p-4 text-white shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
         <DarkHighlightBackground />

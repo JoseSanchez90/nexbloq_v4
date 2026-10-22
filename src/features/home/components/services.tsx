@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
+import TextLoop from "@/components/TextLoop";
 import { cn } from "@/lib/utils";
 import { services } from "../data/services";
 
@@ -75,7 +76,7 @@ export function Services({
         tabIndex={0}
       >
         <Image
-          className="aspect-video w-full rounded-xl object-cover transition-all duration-500 ease-out"
+          className="aspect-video w-full rounded-xl object-cover transition-all duration-500 ease-out sm:aspect-4/3 2xl:aspect-video"
           src={service.image}
           alt={service.imageAlt}
           width={1200}
@@ -87,12 +88,37 @@ export function Services({
         </h3>
         <p
           className={cn(
-            "mt-auto pt-6 text-lg leading-snug",
+            "mt-auto pt-3 text-lg leading-snug",
             descriptionClassName,
           )}
         >
           {service.text}
         </p>
+        <div className="relative -mx-3 mt-2 h-20 w-[calc(100%+24px)] shrink-0 overflow-hidden">
+          <TextLoop
+            text={service.loopText}
+            shape="wave"
+            curviness={34}
+            speed={90}
+            direction="reverse"
+            fontSize={72}
+            fontWeight={800}
+            letterSpacing={1}
+            ribbon
+            ribbonColor="#5227ff"
+            ribbonWidth={110}
+            color="#ffffff"
+            edgeFade={0}
+            pauseOnHover={false}
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              width: "max(100%, 470px)",
+              transform: "translate(-50%, -50%)",
+            }}
+          />
+        </div>
       </div>
     </div>
   );

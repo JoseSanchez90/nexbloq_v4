@@ -1,5 +1,6 @@
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import { FaqAccordion } from "../components/faq-accordion";
 import { BsPatchQuestion } from "react-icons/bs";
 
@@ -12,7 +13,9 @@ export function Faq() {
         title="Preguntas frecuentes"
         text="Respuestas claras para dar el primer paso con confianza."
       />
-      <FaqAccordion />
+      <Reveal>
+        <FaqAccordion />
+      </Reveal>
     </Section>
   );
 }

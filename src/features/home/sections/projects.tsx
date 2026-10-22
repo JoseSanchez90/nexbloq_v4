@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { useLenis } from "lenis/react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { projects } from "../data/projects";
 import { ProjectCard } from "../components/project-card";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
 import {
   PiMinusCircle,
   PiPlusCircle,
@@ -14,36 +15,10 @@ import {
 } from "react-icons/pi";
 
 export function Projects() {
+  const initiallyVisible = 2;
   const [showAll, setShowAll] = useState(false);
   const lenis = useLenis();
   const reduceMotion = useReducedMotion();
-  const groups = Array.from(
-    { length: Math.ceil(projects.length / 3) },
-    (_, index) => projects.slice(index * 3, index * 3 + 3),
-  );
-  const renderGroup = (group: typeof projects, groupIndex: number) => (
-    <div key={group[0].title} className="grid gap-3 sm:grid-cols-2">
-      {group.map((project, index) => (
-        <ProjectCard
-          key={project.title}
-          project={project}
-          featured={index === 0}
-          className={
-            index === 0
-              ? [
-                  group.length < 3 ? "sm:row-span-1" : "",
-                  group.length === 1 ? "sm:col-span-2" : "",
-                  group.length > 1 && groupIndex % 2 === 1
-                    ? "sm:col-start-2 sm:row-start-1"
-                    : "",
-                ].join(" ")
-              : undefined
-          }
-        />
-      ))}
-    </div>
-  );
-
   return (
     <Section id="proyectos">
       <SectionHeading
@@ -52,47 +27,64 @@ export function Projects() {
         title="Ideas hechas realidad"
         text="Sitios y sistemas creados para comunicar mejor y organizar procesos."
       />
-      <div id="project-list">
-        {groups[0] && renderGroup(groups[0], 0)}
-        {groups.length > 1 && (
-          <motion.div
-            id="additional-projects"
+      <div id="project-list" className="grid gap-3">
+        {projects.slice(0, initiallyVisible).map((project, index) => (
+          <Reveal key={project.title} delay={index * 0.08} className="min-w-0">
+            <ProjectCard project={project} />
+          </Reveal>
+        ))}
+        <div
+          id="additional-projects"
+          className="contents"
+          aria-hidden={!showAll}
+          inert={!showAll}
+        >
+          <AnimatePresence
             initial={false}
-            animate={{
-              height: showAll ? "auto" : 0,
-              opacity: showAll ? 1 : 0,
-              y: showAll ? 0 : 12,
-            }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
-            }
-            onAnimationComplete={() => lenis?.resize()}
-            className="overflow-hidden"
-            aria-hidden={!showAll}
-            inert={!showAll}
+            onExitComplete={() => lenis?.resize()}
           >
-            <div className="space-y-3 pt-3 pb-1">
-              {groups
-                .slice(1)
-                .map((group, index) => renderGroup(group, index + 1))}
-            </div>
-          </motion.div>
-        )}
+            {showAll &&
+              projects.slice(initiallyVisible).map((project) => (
+                <motion.div
+                  key={project.title}
+                  data-extra-project
+                  className="min-w-0 overflow-hidden"
+                  initial={
+                    reduceMotion ? false : { height: 0, opacity: 0, y: 12 }
+                  }
+                  animate={{ height: "auto", opacity: 1, y: 0 }}
+                  exit={{ height: 0, opacity: 0, y: 12 }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+                  }
+                  onAnimationComplete={() => lenis?.resize()}
+                >
+                  <ProjectCard project={project} />
+                </motion.div>
+              ))}
+          </AnimatePresence>
+        </div>
       </div>
-      {projects.length > 3 && (
-        <div className="mt-7 text-center">
+      {projects.length > initiallyVisible && (
+        <Reveal className="mt-7 text-center">
           <button
             type="button"
             aria-controls="additional-projects"
             aria-expanded={showAll}
             onClick={(event) => {
               if (showAll) {
-                const extraHeight =
-                  document
-                    .getElementById("additional-projects")
-                    ?.getBoundingClientRect().height ?? 0;
+                const extraCards = Array.from(
+                  document.querySelectorAll<HTMLElement>(
+                    "[data-extra-project]",
+                  ),
+                );
+                const extraHeight = extraCards.reduce(
+                  (height, card) =>
+                    height + card.getBoundingClientRect().height + 12,
+                  0,
+                );
                 const buttonTop =
                   event.currentTarget.getBoundingClientRect().top;
                 const targetY = Math.max(
@@ -132,7 +124,7 @@ export function Projects() {
               </div>
             )}
           </button>
-        </div>
+        </Reveal>
       )}
     </Section>
   );

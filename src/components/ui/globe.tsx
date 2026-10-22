@@ -39,9 +39,11 @@ const GLOBE_CONFIG: COBEOptions = {
 export function Globe({
   className,
   config,
+  canvasFilter,
 }: {
   className?: string
   config?: Partial<COBEOptions>
+  canvasFilter?: string
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const phiRef = useRef(config?.phi ?? GLOBE_CONFIG.phi)
@@ -113,6 +115,7 @@ export function Globe({
         className={cn(
           "size-full opacity-0 transition-opacity duration-500 contain-[layout_paint_size]"
         )}
+        style={canvasFilter ? { filter: `url(#${canvasFilter})` } : undefined}
         ref={canvasRef}
         onPointerDown={(e) => {
           pointerInteracting.current = e.clientX
