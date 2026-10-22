@@ -39,7 +39,7 @@ export function PricingCard({
           <div
             className={cn(
               "border-b border-neutral-100 p-6 sm:p-4 xl:p-6",
-              featured && "bg-gray-800/20",
+              featured && "bg-blue-500/20",
             )}
           >
             <div
@@ -93,7 +93,7 @@ export function PricingCard({
         </PixelCard>
       </Card>
       {featured && (
-        <span className="absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-sm bg-black px-2 py-1 text-xs text-yellow-500 shadow-sm">
+        <span className="absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-sm bg-blue-500 px-2 py-1 text-xs text-white shadow-sm">
           <TiStarFullOutline aria-hidden="true" />
           Popular
         </span>

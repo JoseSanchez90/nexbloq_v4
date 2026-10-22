@@ -1,6 +1,5 @@
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
 import { PricingCard } from "../components/pricing-card";
 import { plans } from "../data/plans";
 import { IoMdPricetag } from "react-icons/io";
@@ -19,9 +18,7 @@ export function Pricing() {
       />
       <div className="grid gap-4 sm:grid-cols-3">
         {plans.map((plan, i) => (
-          <Reveal key={plan.name} delay={i * 0.09} className="h-full min-w-0">
-            <PricingCard plan={plan} featured={i === 1} />
-          </Reveal>
+          <PricingCard key={plan.name} plan={plan} featured={i === 1} className="min-w-0" />
         ))}
       </div>
     </Section>

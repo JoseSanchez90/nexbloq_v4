@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { faqs } from "../data/faqs";
 
 export function FaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
   const questionButtons = useRef<(HTMLButtonElement | null)[]>([]);
 

@@ -1,5 +1,4 @@
 import { Container } from "@/components/ui/container";
-import { Reveal } from "@/components/ui/reveal";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ScrollAwareHeader } from "@/components/layout/scroll-aware-header";
 import { InitialSectionScroll } from "@/components/layout/initial-section-scroll";
@@ -28,18 +27,14 @@ export function Home() {
       <div className="relative isolate">
         <div className="relative z-10">
           <ScrollAwareHeader>
-            <Reveal when="load" from="top" distance={12} duration={0.5}>
-              <SiteHeader />
-            </Reveal>
+            <SiteHeader />
           </ScrollAwareHeader>
           <main className="overflow-x-clip" id="contenido">
             <Hero />
             <Container>
               <Technologies />
               <About />
-              <Reveal>
-                <Highlights />
-              </Reveal>
+              <Highlights />
               <Projects />
               <ServicesSection />
               <Pricing />

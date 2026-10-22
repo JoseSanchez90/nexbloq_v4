@@ -7,7 +7,6 @@ import { projects } from "../data/projects";
 import { ProjectCard } from "../components/project-card";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Reveal } from "@/components/ui/reveal";
 import {
   PiMinusCircle,
   PiPlusCircle,
@@ -28,10 +27,8 @@ export function Projects() {
         text="Sitios y sistemas creados para comunicar mejor y organizar procesos."
       />
       <div id="project-list" className="grid gap-3">
-        {projects.slice(0, initiallyVisible).map((project, index) => (
-          <Reveal key={project.title} delay={index * 0.08} className="min-w-0">
-            <ProjectCard project={project} />
-          </Reveal>
+        {projects.slice(0, initiallyVisible).map((project) => (
+          <ProjectCard key={project.title} project={project} />
         ))}
         <div
           id="additional-projects"
@@ -68,7 +65,7 @@ export function Projects() {
         </div>
       </div>
       {projects.length > initiallyVisible && (
-        <Reveal className="mt-7 text-center">
+        <div className="mt-7 text-center">
           <button
             type="button"
             aria-controls="additional-projects"
@@ -124,7 +121,7 @@ export function Projects() {
               </div>
             )}
           </button>
-        </Reveal>
+        </div>
       )}
     </Section>
   );

@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import { useReducedMotion } from "motion/react";
-import { ChevronLeft, ChevronRight, Expand, X, ZoomIn, ZoomOut } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import FlexCarousel from "@/components/FlexCarousel";
 import { cn } from "@/lib/utils";
 import type { Project } from "../data/projects";
@@ -13,8 +13,23 @@ type ProjectGalleryProps = {
   className?: string;
 };
 
+const gallerySlideVariants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction * 28,
+    scale: direction === 0 ? 1 : 0.985,
+  }),
+  center: { opacity: 1, x: 0, scale: 1 },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction * -28,
+    scale: direction === 0 ? 1 : 0.985,
+  }),
+};
+
 function TouchProjectGallery({ project }: { project: Project }) {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [visible, setVisible] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -42,6 +57,7 @@ function TouchProjectGallery({ project }: { project: Project }) {
     if (!visible || lightboxOpen || reduceMotion || images.length < 2) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
+        setDirection(1);
         setIndex((currentIndex) => (currentIndex + 1) % images.length);
       }
     }, 5000);
@@ -49,6 +65,7 @@ function TouchProjectGallery({ project }: { project: Project }) {
   }, [visible, lightboxOpen, reduceMotion, images.length, index]);
 
   const select = (nextIndex: number) => {
+    setDirection(nextIndex < index ? -1 : 1);
     setIndex((nextIndex + images.length) % images.length);
     setZoomed(false);
   };
@@ -65,21 +82,30 @@ function TouchProjectGallery({ project }: { project: Project }) {
         type="button"
         onClick={openLightbox}
         aria-label={`Ampliar ${current.label} de ${project.title}`}
-        className="group relative block aspect-[3/2] w-full overflow-hidden bg-neutral-50 sm:aspect-[16/10]"
+        className="relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden bg-neutral-50 sm:aspect-[16/10]"
         style={{ touchAction: "pan-y pinch-zoom" }}
       >
-        <Image
-          key={current.src}
-          src={current.src}
-          alt={current.alt}
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1279px) 85vw, 50vw"
-          className="object-contain"
-          draggable={false}
-        />
-        <span className="absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-full bg-white/95 text-black shadow-sm transition-transform group-hover:scale-105">
-          <Expand size={17} aria-hidden="true" />
-        </span>
+        <AnimatePresence initial={false} custom={reduceMotion ? 0 : direction}>
+          <motion.span
+            key={current.src}
+            custom={reduceMotion ? 0 : direction}
+            variants={gallerySlideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 block"
+          >
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1279px) 85vw, 50vw"
+              className="object-contain"
+              draggable={false}
+            />
+          </motion.span>
+        </AnimatePresence>
       </button>
 
       <div className="flex min-h-15 items-center justify-between gap-2 px-3 py-2">
