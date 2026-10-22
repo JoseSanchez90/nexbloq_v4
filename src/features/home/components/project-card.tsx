@@ -32,7 +32,7 @@ export function ProjectCard({ project }: { project: Project }) {
       </header>
       <ProjectGallery
         project={project}
-        className="-mx-3 mt-2 mb-1 aspect-[2.1] w-[calc(100%+24px)] shrink-0"
+        className="-mx-3 mt-2 mb-1 w-[calc(100%+24px)] shrink-0 xl:aspect-[2.1]"
       />
     </article>
   );

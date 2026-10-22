@@ -28,6 +28,14 @@
   }
 }
 
+.project-lightbox-scroll {
+  scrollbar-width: none;
+}
+
+.project-lightbox-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @layer base {
   a,
   button,
