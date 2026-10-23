@@ -51,7 +51,7 @@ export function Highlights() {
       aria-label="Sobre Nexbloq"
     >
       <article className="min-h-52 overflow-hidden rounded-[14px] border border-neutral-200/70 p-4 shadow-card sm:min-h-55 xl:min-h-61.25 xl:p-6 2xl:min-h-70">
-        <div className="relative -mx-4 my-2 mb-4 h-20 overflow-hidden sm:my-3 sm:mb-6 xl:-mx-6">
+        <div className="relative -mx-4 my-2 mb-4 h-20 overflow-hidden min-[400px]:max-sm:h-28 sm:my-3 sm:mb-6 xl:-mx-6">
           <TextLoop
             text="Nexbloq Studio"
             shape="line"

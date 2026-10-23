@@ -10,8 +10,8 @@ export function ProjectCard({
   showGallery?: boolean;
 }) {
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-neutral-200/70 p-3 shadow-card transition-colors duration-300 hover:border-neutral-300">
-      <header className="mb-2 grid gap-4 border-b border-neutral-200/70 px-1 pt-1 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto]">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-neutral-200/70 bg-zinc-100/80 p-3 shadow-card transition-colors duration-300 hover:border-neutral-300">
+      <header className="mb-2 grid gap-4 px-1 md:px-2 xl:px-8 pt-1 pb-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto]">
         <h3 className="text-2xl leading-tight font-medium tracking-[-.06em] xl:text-[27px]">
           {project.title}
         </h3>

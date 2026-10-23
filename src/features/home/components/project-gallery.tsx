@@ -82,7 +82,7 @@ function TouchProjectGallery({ project }: { project: Project }) {
         type="button"
         onClick={openLightbox}
         aria-label={`Ampliar ${current.label} de ${project.title}`}
-        className="relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden bg-neutral-50 sm:aspect-[16/10]"
+        className="relative block aspect-3/2 w-full cursor-zoom-in overflow-hidden bg-zinc-100/80 sm:aspect-16/10"
         style={{ touchAction: "pan-y pinch-zoom" }}
       >
         <AnimatePresence initial={false} custom={reduceMotion ? 0 : direction}>
@@ -93,7 +93,11 @@ function TouchProjectGallery({ project }: { project: Project }) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
+            }
             className="absolute inset-0 block"
           >
             <Image
@@ -108,7 +112,7 @@ function TouchProjectGallery({ project }: { project: Project }) {
         </AnimatePresence>
       </button>
 
-      <div className="flex min-h-15 items-center justify-between gap-2 px-3 py-2">
+      <div className="flex min-h-15 items-center justify-between bg-zinc-100/80 gap-2 px-3 py-2">
         <button
           type="button"
           onClick={() => select(index - 1)}
@@ -119,7 +123,10 @@ function TouchProjectGallery({ project }: { project: Project }) {
         </button>
         <div className="min-w-0 text-center">
           <p className="truncate text-sm font-medium">{current.label}</p>
-          <div className="mt-1 flex justify-center gap-1.5" aria-label={`Imagen ${index + 1} de ${images.length}`}>
+          <div
+            className="mt-1 flex justify-center gap-1.5"
+            aria-label={`Imagen ${index + 1} de ${images.length}`}
+          >
             {images.map((image, imageIndex) => (
               <button
                 type="button"
@@ -165,17 +172,29 @@ function TouchProjectGallery({ project }: { project: Project }) {
       >
         <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <h4 id={titleId} className="truncate text-base font-semibold">{project.title}</h4>
-            <p className="text-xs text-white/65">{current.label} · {index + 1} / {images.length}</p>
+            <h4 id={titleId} className="truncate text-base font-semibold">
+              {project.title}
+            </h4>
+            <p className="text-xs text-white/65">
+              {current.label} · {index + 1} / {images.length}
+            </p>
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setZoomed((value) => !value)}
-              aria-label={zoomed ? "Ajustar imagen a la pantalla" : "Ampliar imagen para ver detalles"}
+              aria-label={
+                zoomed
+                  ? "Ajustar imagen a la pantalla"
+                  : "Ampliar imagen para ver detalles"
+              }
               className="grid size-11 place-items-center rounded-full bg-white/10"
             >
-              {zoomed ? <ZoomOut size={19} aria-hidden="true" /> : <ZoomIn size={19} aria-hidden="true" />}
+              {zoomed ? (
+                <ZoomOut size={19} aria-hidden="true" />
+              ) : (
+                <ZoomIn size={19} aria-hidden="true" />
+              )}
             </button>
             <button
               type="button"
@@ -187,16 +206,45 @@ function TouchProjectGallery({ project }: { project: Project }) {
             </button>
           </div>
         </div>
-        <div className="project-lightbox-scroll min-h-0 flex-1 overflow-auto overscroll-contain" data-lenis-prevent>
-          <div className={zoomed ? "min-w-full" : "grid h-full w-full place-items-center"}>
+        <div
+          className="project-lightbox-scroll min-h-0 flex-1 overflow-auto overscroll-contain"
+          data-lenis-prevent
+        >
+          <div
+            className={
+              zoomed ? "min-w-full" : "grid h-full w-full place-items-center"
+            }
+          >
             <Image
               src={current.src}
               alt={current.alt}
               width={current.width}
               height={current.height}
-              sizes={zoomed ? "1100px" : "100vw"}
-              className={zoomed ? "block h-auto max-w-none" : "block max-h-full w-auto max-w-full object-contain"}
-              style={zoomed ? { width: "min(1100px, 200vw)" } : undefined}
+              sizes={
+                zoomed && project.fullResolution
+                  ? `${current.width}px`
+                  : zoomed
+                    ? "1100px"
+                    : "100vw"
+              }
+              unoptimized={project.fullResolution}
+              className={
+                zoomed
+                  ? "block h-auto max-w-none"
+                  : "block max-h-full w-auto max-w-full object-contain"
+              }
+              style={
+                zoomed
+                  ? {
+                      width: project.fullResolution
+                        ? `${current.width}px`
+                        : "min(1100px, 200vw)",
+                      imageRendering: project.fullResolution
+                        ? "crisp-edges"
+                        : undefined,
+                    }
+                  : undefined
+              }
               draggable={false}
             />
           </div>
@@ -210,7 +258,9 @@ function TouchProjectGallery({ project }: { project: Project }) {
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          <p className="min-w-0 truncate text-sm text-white/80">{current.label}</p>
+          <p className="min-w-0 truncate text-sm text-white/80">
+            {current.label}
+          </p>
           <button
             type="button"
             onClick={() => select(index + 1)}
@@ -233,7 +283,12 @@ export function ProjectGallery({ project, className }: ProjectGalleryProps) {
   }));
 
   return (
-    <div className={cn("relative overflow-hidden rounded-xl", className)}>
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-xl bg-zinc-50 xl:bg-transparent",
+        className,
+      )}
+    >
       <TouchProjectGallery project={project} />
       <div className="hidden h-full xl:block">
         <FlexCarousel
